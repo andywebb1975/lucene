@@ -47,6 +47,17 @@ public abstract class DoubleValuesSourceRescorer extends Rescorer {
     DoubleValuesSource source = valuesSource.rewrite(searcher);
     // this will still alter scores, we clone to retain hits ordering in firstPassTopDocs
     ScoreDoc[] hits = firstPassTopDocs.scoreDocs.clone();
+
+    /**
+     * Record original index of each hit in its secondaryIndex so the original
+     * ordering is used by ScoreDoc.COMPARATOR after the score sort, ahead of
+     * the fallback sort by doc id. (The code below relies on hits being in
+     * docId order so the order is about to be lost.)
+     */
+    for (int i = 0; i < hits.length; i++) {
+      hits[i].secondaryIndex = i;
+    }
+
     Arrays.sort(hits, (a, b) -> a.doc - b.doc);
 
     List<LeafReaderContext> leaves = searcher.getIndexReader().leaves();
