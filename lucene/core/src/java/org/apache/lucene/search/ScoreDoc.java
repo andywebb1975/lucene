@@ -67,7 +67,10 @@ public class ScoreDoc {
         + secondaryIndex;
   }
 
-  /** Utility comparator that sorts by score descending, then by docId ascending */
+  /**
+   * Utility comparator that sorts by score descending,
+   * then by secondaryIndex ascending if set,
+   * then by docId ascending */
   public static final Comparator<ScoreDoc> COMPARATOR =
       (a, b) -> {
         if (a.score > b.score) {
